@@ -139,6 +139,7 @@ enum tca_id {
 	TCA_ID_MPLS,
 	TCA_ID_CT,
 	TCA_ID_GATE,
+	TCA_ID_PSP,
 	/* other actions go here */
 	__TCA_ID_MAX = 255
 };
@@ -562,6 +563,11 @@ enum {
 
 	TCA_FLOWER_KEY_GTPU_TEID,	/* be32 */
 	TCA_FLOWER_KEY_GTPU_TEID_MASK,	/* be32 */
+
+	TCA_FLOWER_KEY_PSP_SPI,		/* be32 */
+	TCA_FLOWER_KEY_PSP_SPI_MASK,	/* be32 */
+	TCA_FLOWER_KEY_PSP_VERSION,	/* u8, enum psp_version */
+	TCA_FLOWER_KEY_PSP_DEV,		/* u32, PSP device ID */
 
 	__TCA_FLOWER_MAX,
 };

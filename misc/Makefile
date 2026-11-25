@@ -1,15 +1,11 @@
 # SPDX-License-Identifier: GPL-2.0
-SSOBJ=ss.o ssfilter_check.o ssfilter.tab.o
 LNSTATOBJ=lnstat.o lnstat_util.o
 
-TARGETS=ss nstat ifstat rtacct lnstat
+TARGETS=nstat ifstat rtacct lnstat
 
 include ../config.mk
 
 all: $(TARGETS)
-
-ss: $(SSOBJ)
-	$(QUIET_LINK)$(CC) $^ $(LDFLAGS) $(LDLIBS) -o $@
 
 nstat: nstat.c
 	$(QUIET_CC)$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -o nstat nstat.c $(LDLIBS) -lm
@@ -20,9 +16,6 @@ ifstat: ifstat.c
 rtacct: rtacct.c
 	$(QUIET_CC)$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -o rtacct rtacct.c $(LDLIBS) -lm
 
-ssfilter.tab.c: ssfilter.y
-	$(QUIET_YACC)$(YACC) -b ssfilter ssfilter.y
-
 lnstat: $(LNSTATOBJ)
 	$(QUIET_LINK)$(CC) $^ $(LDFLAGS) $(LDLIBS) -o $@
 
@@ -32,4 +25,4 @@ install: all
 	ln -sf lnstat $(DESTDIR)$(SBINDIR)/ctstat
 
 clean:
-	rm -f *.o $(TARGETS) ssfilter.c
+	rm -f *.o $(TARGETS)

@@ -178,7 +178,7 @@ _dpll_pin()
                     ;;
                 type)
                     COMPREPLY=( $( compgen -W "mux ext synce-eth-port \
-                        int-oscillator gnss" -- "$cur" ) )
+                        int-oscillator gnss int-nco" -- "$cur" ) )
                     return 0
                     ;;
                 direction)
@@ -279,7 +279,7 @@ _dpll_pin()
                     ;;
                 type)
                     COMPREPLY=( $( compgen -W "mux ext synce-eth-port \
-                        int-oscillator gnss" -- "$cur" ) )
+                        int-oscillator gnss int-nco" -- "$cur" ) )
                     return 0
                     ;;
                 *)

@@ -78,10 +78,13 @@ static struct str_num_map pin_type_map[] = {
 	{ .str = "synce-eth-port", .num = DPLL_PIN_TYPE_SYNCE_ETH_PORT },
 	{ .str = "int-oscillator", .num = DPLL_PIN_TYPE_INT_OSCILLATOR },
 	{ .str = "gnss", .num = DPLL_PIN_TYPE_GNSS },
+	{ .str = "int-nco", .num = DPLL_PIN_TYPE_INT_NCO },
 	{
 		.str = NULL,
 	},
 };
+
+#define DPLL_PIN_TYPE_NAMES "mux/ext/synce-eth-port/int-oscillator/gnss/int-nco"
 
 static struct str_num_map pin_direction_map[] = {
 	{ .str = "input", .num = DPLL_PIN_DIRECTION_INPUT },
@@ -253,8 +256,7 @@ static int dpll_parse_pin_type(struct dpll *dpll, __u32 *type)
 	const char *str = dpll_argv(dpll);
 
 	if (str_to_dpll_pin_type(str, type)) {
-		pr_err("invalid type: %s (use mux/ext/synce-eth-port/int-oscillator/gnss)\n",
-		       str);
+		pr_err("invalid type: %s (use " DPLL_PIN_TYPE_NAMES ")\n", str);
 		return -EINVAL;
 	}
 	dpll_arg_inc(dpll);
@@ -2052,7 +2054,7 @@ static int cmd_pin_show(struct dpll *dpll)
 						   &filter.present,
 						   DPLL_FILTER_PIN_TYPE,
 						   str_to_dpll_pin_type,
-						   "mux/ext/synce-eth-port/int-oscillator/gnss"))
+						   DPLL_PIN_TYPE_NAMES))
 				return -EINVAL;
 		} else if (dpll_argv_match(dpll, "direction")) {
 			if (dpll_filter_parse_enum(dpll, "direction",

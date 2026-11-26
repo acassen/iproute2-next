@@ -1534,6 +1534,8 @@ static void dpll_pin_capabilities_name(__u32 capabilities)
 		print_string(PRINT_FP, NULL, " priority-can-change", NULL);
 	if (capabilities & DPLL_PIN_CAPABILITIES_DIRECTION_CAN_CHANGE)
 		print_string(PRINT_FP, NULL, " direction-can-change", NULL);
+	if (capabilities & DPLL_PIN_CAPABILITIES_STATE_CONNECTED_OVERRIDE)
+		print_string(PRINT_FP, NULL, " state-connected-override", NULL);
 }
 
 /* Multi-attribute collection context */
@@ -1587,6 +1589,8 @@ static void dpll_pin_print_capabilities(struct nlattr *attr)
 		print_string(PRINT_JSON, NULL, NULL, "priority-can-change");
 	if (caps & DPLL_PIN_CAPABILITIES_DIRECTION_CAN_CHANGE)
 		print_string(PRINT_JSON, NULL, NULL, "direction-can-change");
+	if (caps & DPLL_PIN_CAPABILITIES_STATE_CONNECTED_OVERRIDE)
+		print_string(PRINT_JSON, NULL, NULL, "state-connected-override");
 	close_json_array(PRINT_JSON, NULL);
 
 	print_hex(PRINT_FP, NULL, "  capabilities: 0x%x", caps);

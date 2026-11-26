@@ -70,7 +70,7 @@ _dpll_device()
                     return 0
                     ;;
                 type)
-                    COMPREPLY=( $( compgen -W "pps eec" -- "$cur" ) )
+                    COMPREPLY=( $( compgen -W "pps eec generic" -- "$cur" ) )
                     return 0
                     ;;
                 mode)
@@ -127,7 +127,7 @@ _dpll_device()
                     return 0
                     ;;
                 type)
-                    COMPREPLY=( $( compgen -W "pps eec" -- "$cur" ) )
+                    COMPREPLY=( $( compgen -W "pps eec generic" -- "$cur" ) )
                     return 0
                     ;;
                 *)

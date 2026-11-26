@@ -806,6 +806,8 @@ static const char *dpll_type_name(__u32 type)
 		return "pps";
 	case DPLL_TYPE_EEC:
 		return "eec";
+	case DPLL_TYPE_GENERIC:
+		return "generic";
 	default:
 		return "unknown";
 	}
@@ -817,10 +819,14 @@ static int str_to_dpll_type(const char *s, __u32 *type)
 		*type = DPLL_TYPE_PPS;
 	else if (!strcmp(s, "eec"))
 		*type = DPLL_TYPE_EEC;
+	else if (!strcmp(s, "generic"))
+		*type = DPLL_TYPE_GENERIC;
 	else
 		return -EINVAL;
 	return 0;
 }
+
+#define DPLL_TYPE_NAMES "pps/eec/generic"
 
 static int str_to_dpll_lock_status(const char *s, __u32 *status)
 {
@@ -1290,7 +1296,7 @@ static int cmd_device_show(struct dpll *dpll)
 						   &filter.present,
 						   DPLL_FILTER_DEV_TYPE,
 						   str_to_dpll_type,
-						   "pps/eec"))
+						   DPLL_TYPE_NAMES))
 				return -EINVAL;
 		} else if (dpll_argv_match(dpll, "mode")) {
 			if (dpll_filter_parse_enum(dpll, "mode",
@@ -1421,7 +1427,7 @@ static int cmd_device_id_get(struct dpll *dpll)
 				return -EINVAL;
 			}
 			if (str_to_dpll_type(str, &val)) {
-				pr_err("invalid type: %s (use pps/eec)\n", str);
+				pr_err("invalid type: %s (use " DPLL_TYPE_NAMES ")\n", str);
 				return -EINVAL;
 			}
 			mnl_attr_put_u32(nlh, DPLL_A_TYPE, val);

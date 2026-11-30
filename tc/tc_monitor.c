@@ -67,7 +67,7 @@ static int accept_tcmsg(struct rtnl_ctrl_data *ctrl,
 
 int do_tcmonitor(int argc, char **argv)
 {
-	struct rtnl_handle rth;
+	struct rtnl_handle mrth;
 	char *file = NULL;
 	unsigned int groups = nl_mgrp(RTNLGRP_TC);
 
@@ -100,16 +100,16 @@ int do_tcmonitor(int argc, char **argv)
 		return ret;
 	}
 
-	if (rtnl_open(&rth, groups) < 0)
+	if (rtnl_open(&mrth, groups) < 0)
 		exit(1);
 
-	ll_init_map(&rth);
+	ll_init_map(&mrth);
 
-	if (rtnl_listen(&rth, accept_tcmsg, (void *)stdout) < 0) {
-		rtnl_close(&rth);
+	if (rtnl_listen(&mrth, accept_tcmsg, (void *)stdout) < 0) {
+		rtnl_close(&mrth);
 		exit(2);
 	}
 
-	rtnl_close(&rth);
+	rtnl_close(&mrth);
 	exit(0);
 }

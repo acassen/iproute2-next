@@ -766,8 +766,6 @@ static int print_pedit(const struct action_util *au, FILE *f, struct rtattr *arg
 	if (tb[TCA_PEDIT_PARMS]) {
 		sel = RTA_DATA(tb[TCA_PEDIT_PARMS]);
 	} else {
-		int err;
-
 		sel = RTA_DATA(tb[TCA_PEDIT_PARMS_EX]);
 
 		if (!tb[TCA_PEDIT_KEYS_EX]) {

@@ -101,7 +101,7 @@ Show only devices with the specified 64-bit clock identifier.
 .TP
 .BI type " TYPE"
 Show only devices of the specified type:
-.BR pps " or " eec .
+.BR pps ", " eec " or " generic .
 
 .TP
 .BI mode " MODE"
@@ -133,7 +133,7 @@ Clock quality level (if supported)
 .IP \[bu]
 Temperature (if supported)
 .IP \[bu]
-Type (PPS or EEC)
+Type (PPS, EEC or generic)
 .IP \[bu]
 Supported modes
 .IP \[bu]
@@ -198,7 +198,7 @@ Kernel module name.
 .TP
 .BI type " TYPE"
 Device type:
-.BR pps " or " eec .
+.BR pps ", " eec " or " generic .
 
 .SH PIN COMMANDS
 
@@ -245,7 +245,7 @@ Show only pins with the specified package label.
 .TP
 .BI type " TYPE"
 Show only pins of the specified type:
-.BR mux ", " ext ", " synce-eth-port ", " int-oscillator ", " gnss .
+.BR mux ", " ext ", " synce-eth-port ", " int-oscillator ", " gnss ", " int-nco .
 
 .TP
 .BI direction " DIR"
@@ -288,13 +288,14 @@ Panel label
 .IP \[bu]
 Package label
 .IP \[bu]
-Pin type (mux, ext, synce-eth-port, int-oscillator, gnss)
+Pin type (mux, ext, synce-eth-port, int-oscillator, gnss, int-nco)
 .IP \[bu]
 Configured frequency and supported frequency ranges
 .IP \[bu]
 Measured frequency in Hz (when frequency monitoring is enabled)
 .IP \[bu]
-Capabilities (state-can-change, priority-can-change, direction-can-change)
+Capabilities (state-can-change, priority-can-change, direction-can-change,
+state-connected-override)
 .IP \[bu]
 Phase adjustment range, granularity, and current value
 .IP \[bu]
@@ -384,7 +385,7 @@ Filter by package label.
 .TP
 .BI type " TYPE"
 Filter by pin type:
-.BR mux ", " ext ", " synce-eth-port ", " int-oscillator ", " gnss .
+.BR mux ", " ext ", " synce-eth-port ", " int-oscillator ", " gnss ", " int-nco .
 
 .SH MONITOR COMMAND
 
@@ -548,6 +549,13 @@ or priority within parent-device relationships.
 .TP
 .B direction-can-change
 The pin's direction (input/output) can be modified.
+
+.TP
+.B state-connected-override
+The pin can be set to the connected state also when its parent device is
+in automatic mode, which overrides the automatic input selection. When the
+pin is disconnected again, the device returns to automatic selection. A pin
+with this capability also has state-can-change.
 
 .PP
 Use

@@ -13,9 +13,9 @@
 
 static json_writer_t *_jw;
 
-static void __new_json_obj(int json, bool have_array)
+static void __new_json_obj(int is_json, bool have_array)
 {
-	if (json) {
+	if (is_json) {
 		_jw = jsonw_new(stdout);
 		if (!_jw) {
 			perror("json object");
@@ -37,9 +37,9 @@ static void __delete_json_obj(bool have_array)
 	}
 }
 
-void new_json_obj(int json)
+void new_json_obj(int is_json)
 {
-	__new_json_obj(json, true);
+	__new_json_obj(is_json, true);
 }
 
 void delete_json_obj(void)
@@ -47,9 +47,9 @@ void delete_json_obj(void)
 	__delete_json_obj(true);
 }
 
-void new_json_obj_plain(int json)
+void new_json_obj_plain(int is_json)
 {
-	__new_json_obj(json, false);
+	__new_json_obj(is_json, false);
 }
 
 void delete_json_obj_plain(void)
@@ -352,11 +352,11 @@ void print_nl(void)
 		printf("%s", _SL_);
 }
 
-int print_color_rate(bool use_iec, enum output_type type, enum color_attr color,
+int print_color_rate(bool iec, enum output_type type, enum color_attr color,
 		     const char *key, const char *fmt, unsigned long long rate)
 {
-	unsigned long kilo = use_iec ? 1024 : 1000;
-	const char *str = use_iec ? "i" : "";
+	unsigned long kilo = iec ? 1024 : 1000;
+	const char *str = iec ? "i" : "";
 	static char *units[5] = {"", "K", "M", "G", "T"};
 	char *buf;
 	int rc;

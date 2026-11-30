@@ -97,9 +97,9 @@ int default_color_opt(void)
 	return CONF_COLOR;
 }
 
-bool check_enable_color(int color, int json)
+bool check_enable_color(int color, int is_json)
 {
-	if (json || color == COLOR_OPT_NEVER)
+	if (is_json || color == COLOR_OPT_NEVER)
 		return false;
 
 	if (color == COLOR_OPT_ALWAYS || isatty(fileno(stdout))) {

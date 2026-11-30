@@ -21,7 +21,7 @@ enum color_opt {
 };
 
 int default_color_opt(void);
-bool check_enable_color(int color, int json);
+bool check_enable_color(int color, int is_json);
 bool matches_color(const char *arg, int *val);
 int color_fprintf(FILE *fp, enum color_attr attr, const char *fmt, ...);
 enum color_attr ifa_family_color(__u8 ifa_family);

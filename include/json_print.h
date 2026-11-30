@@ -32,9 +32,9 @@ enum output_type {
 	PRINT_ANY = 4,
 };
 
-void new_json_obj(int json);
+void new_json_obj(int is_json);
 void delete_json_obj(void);
-void new_json_obj_plain(int json);
+void new_json_obj_plain(int is_json);
 void delete_json_obj_plain(void);
 
 bool is_json_context(void);
@@ -94,14 +94,14 @@ _PRINT_NAME_VALUE_FUNC(uint, unsigned int, u);
 _PRINT_NAME_VALUE_FUNC(string, const char*, s);
 #undef _PRINT_NAME_VALUE_FUNC
 
-int print_color_rate(bool use_iec, enum output_type t, enum color_attr color,
+int print_color_rate(bool iec, enum output_type t, enum color_attr color,
 		     const char *key, const char *fmt, unsigned long long rate);
 
-static inline int print_rate(bool use_iec, enum output_type t,
+static inline int print_rate(bool iec, enum output_type t,
 			     const char *key, const char *fmt,
 			     unsigned long long rate)
 {
-	return print_color_rate(use_iec, t, COLOR_NONE, key, fmt, rate);
+	return print_color_rate(iec, t, COLOR_NONE, key, fmt, rate);
 }
 
 unsigned int print_range(const char *name, __u32 start, __u32 end);

@@ -1118,11 +1118,11 @@ int print_linkinfo(struct nlmsghdr *n, void *arg)
 			print_int(PRINT_JSON, "link_netnsid", NULL, id);
 		} else {
 			if (id >= 0) {
-				char *name = get_name_from_nsid(id);
+				char *nsname = get_name_from_nsid(id);
 
-				if (name)
+				if (nsname)
 					print_string(PRINT_FP, NULL,
-						     " link-netns %s", name);
+						     " link-netns %s", nsname);
 				else
 					print_int(PRINT_FP, NULL,
 						  " link-netnsid %d", id);
@@ -1134,10 +1134,10 @@ int print_linkinfo(struct nlmsghdr *n, void *arg)
 
 	if (tb[IFLA_NEW_NETNSID]) {
 		int id = rta_getattr_u32(tb[IFLA_NEW_NETNSID]);
-		char *name = get_name_from_nsid(id);
+		char *nsname = get_name_from_nsid(id);
 
-		if (name)
-			print_string(PRINT_FP, NULL, " new-netns %s", name);
+		if (nsname)
+			print_string(PRINT_FP, NULL, " new-netns %s", nsname);
 		else
 			print_int(PRINT_FP, NULL, " new-netnsid %d", id);
 	}

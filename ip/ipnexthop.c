@@ -1144,7 +1144,6 @@ static int ipnh_modify(int cmd, unsigned int flags, int argc, char **argv)
 			req.nhm.nh_protocol = prot;
 		} else if (!strcmp(*argv, "hw_stats")) {
 			bool hw_stats;
-			int ret;
 
 			NEXT_ARG();
 			hw_stats = parse_on_off("hw_stats", *argv, &ret);

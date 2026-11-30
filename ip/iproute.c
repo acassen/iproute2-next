@@ -259,9 +259,9 @@ static int filter_nlmsg(struct nlmsghdr *n, struct rtattr **tb, int host_len)
 		int family = r->rtm_family;
 
 		if (tb[RTA_VIA]) {
-			struct rtvia *via = RTA_DATA(tb[RTA_VIA]);
+			struct rtvia *rtvia = RTA_DATA(tb[RTA_VIA]);
 
-			family = via->rtvia_family;
+			family = rtvia->rtvia_family;
 		}
 		if (family != filter.rvia.family)
 			return 0;

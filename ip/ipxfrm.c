@@ -908,15 +908,15 @@ void xfrm_xfrma_print(struct rtattr *tb[], __u16 family, FILE *fp,
 		fprintf(fp, "%s", _SL_);
 	}
 	if (tb[XFRMA_SA_DIR]) {
-		__u8 dir = rta_getattr_u8(tb[XFRMA_SA_DIR]);
+		__u8 sa_dir = rta_getattr_u8(tb[XFRMA_SA_DIR]);
 
 		fprintf(fp, "\tdir ");
-		if (dir == XFRM_SA_DIR_IN)
+		if (sa_dir == XFRM_SA_DIR_IN)
 			fprintf(fp, "in");
-		else if (dir == XFRM_SA_DIR_OUT)
+		else if (sa_dir == XFRM_SA_DIR_OUT)
 			fprintf(fp, "out");
 		else
-			fprintf(fp, "other (%d)", dir);
+			fprintf(fp, "other (%d)", sa_dir);
 		fprintf(fp, "%s", _SL_);
 	}
 	if (tb[XFRMA_SA_PCPU]) {

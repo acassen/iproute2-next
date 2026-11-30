@@ -478,14 +478,13 @@ static int tcp_show_netlink_file(struct filter *f)
 		err = -1;
 
 		if (h->nlmsg_type == NLMSG_ERROR) {
-			struct nlmsgerr *err = (struct nlmsgerr *)NLMSG_DATA(h);
+			const struct nlmsgerr *emsg = NLMSG_DATA(h);
 
-			if (h->nlmsg_len < NLMSG_LENGTH(sizeof(struct nlmsgerr))) {
+			if (h->nlmsg_len < NLMSG_LENGTH(sizeof(struct nlmsgerr)))
 				fprintf(stderr, "ERROR truncated\n");
-			} else {
-				errno = -err->error;
-				perror("TCPDIAG answered");
-			}
+			else
+				fprintf(stderr, "TCPDIAG answered: %s\n",
+					strerror(-emsg->error));
 			break;
 		}
 

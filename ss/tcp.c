@@ -451,12 +451,12 @@ void tcp_show_info(const struct nlmsghdr *nlh, struct inet_diag_msg *r,
 
 		if (tb[INET_DIAG_BBRINFO]) {
 			const void *bbr_info = RTA_DATA(tb[INET_DIAG_BBRINFO]);
-			int len = min(RTA_PAYLOAD(tb[INET_DIAG_BBRINFO]),
-				      sizeof(*s.bbr_info));
+			int bbr_len = min(RTA_PAYLOAD(tb[INET_DIAG_BBRINFO]),
+					  sizeof(*s.bbr_info));
 
 			s.bbr_info = calloc(1, sizeof(*s.bbr_info));
 			if (s.bbr_info && bbr_info)
-				memcpy(s.bbr_info, bbr_info, len);
+				memcpy(s.bbr_info, bbr_info, bbr_len);
 		}
 
 		if (rtt > 0 && info->tcpi_snd_mss && info->tcpi_snd_cwnd) {

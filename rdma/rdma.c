@@ -100,10 +100,10 @@ int main(int argc, char **argv)
 	};
 	bool show_driver_details = false;
 	const char *batch_file = NULL;
-	bool show_details = false;
-	bool show_raw = false;
+	bool details = false;
+	bool raw = false;
 	bool force = false;
-	bool oneline = false;
+	bool single_line = false;
 	struct rd rd = {};
 	char *filename;
 	int opt;
@@ -121,16 +121,16 @@ int main(int argc, char **argv)
 			++pretty;
 			break;
 		case 'd':
-			if (show_details)
+			if (details)
 				show_driver_details = true;
 			else
-				show_details = true;
+				details = true;
 			break;
 		case 'r':
-			show_raw = true;
+			raw = true;
 			break;
 		case 'o':
-			oneline = true;
+			single_line = true;
 			break;
 		case 'j':
 			++json;
@@ -157,11 +157,11 @@ int main(int argc, char **argv)
 	argc -= optind;
 	argv += optind;
 
-	_SL_ = oneline ? "\\" : "\n";
+	_SL_ = single_line ? "\\" : "\n";
 
-	rd.show_details = show_details;
+	rd.show_details = details;
 	rd.show_driver_details = show_driver_details;
-	rd.show_raw = show_raw;
+	rd.show_raw = raw;
 
 	err = rd_init(&rd, filename);
 	if (err)

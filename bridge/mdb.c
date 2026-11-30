@@ -279,11 +279,11 @@ static void print_mdb_entry(FILE *f, int ifindex, const struct br_mdb_entry *e,
 			   rta_getattr_u32(tb[MDBA_MDB_EATTR_SRC_VNI]));
 
 	if (tb[MDBA_MDB_EATTR_IFINDEX]) {
-		unsigned int ifindex;
+		unsigned int via_ifindex;
 
-		ifindex = rta_getattr_u32(tb[MDBA_MDB_EATTR_IFINDEX]);
+		via_ifindex = rta_getattr_u32(tb[MDBA_MDB_EATTR_IFINDEX]);
 		print_string(PRINT_ANY, "via", " via %s",
-			     ll_index_to_name(ifindex));
+			     ll_index_to_name(via_ifindex));
 	}
 
 	if (show_stats && tb && tb[MDBA_MDB_EATTR_TIMER]) {

@@ -846,13 +846,13 @@ static int ifname_map_rtnl_init(struct dl *dl, const char *ifname)
 		.i.ifi_family = AF_UNSPEC,
 	};
 	struct rtattr *tb[IFLA_MAX + 1];
-	struct rtnl_handle rth;
+	struct rtnl_handle drth;
 	struct ifinfomsg *ifi;
 	struct nlmsghdr *n = NULL;
 	int len;
 	int err;
 
-	if (rtnl_open(&rth, 0) < 0) {
+	if (rtnl_open(&drth, 0) < 0) {
 		pr_err("Cannot open rtnetlink\n");
 		return -EINVAL;
 	}
@@ -861,7 +861,7 @@ static int ifname_map_rtnl_init(struct dl *dl, const char *ifname)
 		  !check_ifname(ifname) ? IFLA_IFNAME : IFLA_ALT_IFNAME,
 		  ifname, strlen(ifname) + 1);
 
-	if (rtnl_talk(&rth, &req.n, &n) < 0) {
+	if (rtnl_talk(&drth, &req.n, &n) < 0) {
 		err = -EINVAL;
 		goto out;
 	}
@@ -890,7 +890,7 @@ static int ifname_map_rtnl_init(struct dl *dl, const char *ifname)
 
 out:
 	free(n);
-	rtnl_close(&rth);
+	rtnl_close(&drth);
 	return err;
 }
 
@@ -4411,18 +4411,18 @@ static int cmd_dev_reload(struct dl *dl)
 static void pr_out_versions_single(struct dl *dl, const struct nlmsghdr *nlh,
 				   const char *name, int type)
 {
-	struct nlattr *version;
+	struct nlattr *ver_attr;
 
-	mnl_attr_for_each(version, nlh, sizeof(struct genlmsghdr)) {
+	mnl_attr_for_each(ver_attr, nlh, sizeof(struct genlmsghdr)) {
 		struct nlattr *tb[DEVLINK_ATTR_MAX + 1] = {};
 		const char *ver_value;
 		const char *ver_name;
 		int err;
 
-		if (mnl_attr_get_type(version) != type)
+		if (mnl_attr_get_type(ver_attr) != type)
 			continue;
 
-		err = mnl_attr_parse_nested(version, attr_cb, tb);
+		err = mnl_attr_parse_nested(ver_attr, attr_cb, tb);
 		if (err != MNL_CB_OK)
 			continue;
 

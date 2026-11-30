@@ -81,12 +81,10 @@ TCMODULES += q_ets.o
 
 TCSO :=
 
-ifneq ($(TC_CONFIG_NO_XT),y)
-  ifeq ($(TC_CONFIG_XT),y)
-    TCMODULES += em_ipt.o
-    ifeq ($(TC_CONFIG_IPSET),y)
-      TCMODULES += em_ipset.o
-    endif
+ifeq ($(TC_CONFIG_XT),y)
+  TCMODULES += em_ipt.o
+  ifeq ($(TC_CONFIG_IPSET),y)
+    TCMODULES += em_ipset.o
   endif
 endif
 

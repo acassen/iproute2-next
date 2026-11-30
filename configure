@@ -26,16 +26,15 @@ check_toolchain()
     echo "YACC:=${YACC}" >>$CONFIG
 }
 
-check_xtables()
-{
-	if ! ${PKG_CONFIG} xtables --exists; then
-		echo "TC_CONFIG_NO_XT:=y" >>$CONFIG
-	fi
-}
-
 check_xt()
 {
-    #check that the xtables library is usable
+    # The xtables .pc file can be present while the headers are not
+    # usable, so compile against it rather than trusting --exists.
+    if ! ${PKG_CONFIG} xtables --exists; then
+	echo "no"
+	return
+    fi
+
     cat >$TMPDIR/ipttest.c <<EOF
 #include <xtables.h>
 #include <linux/netfilter.h>
@@ -58,7 +57,9 @@ EOF
     if $CC -I$INCLUDE -o $TMPDIR/ipttest $TMPDIR/ipttest.c \
 	$(${PKG_CONFIG} xtables --cflags --libs) -ldl >/dev/null 2>&1; then
 	echo "TC_CONFIG_XT:=y" >>$CONFIG
-	echo "using xtables"
+	echo "yes"
+    else
+	echo "no"
     fi
     rm -f $TMPDIR/ipttest.c $TMPDIR/ipttest
 }
@@ -70,6 +71,26 @@ check_lib_dir()
 	echo -n "lib directory: "
 	echo "$LIBDIR"
 	echo "LIBDIR:=$LIBDIR" >> $CONFIG
+}
+
+# check_pkg <pkg-config module> <make variable> <cpp define>
+#
+# Most optional libraries follow the same shape: if pkg-config knows the
+# module, export a HAVE_ make variable for the Makefiles, add -DHAVE_ for
+# the sources, and append the module's cflags and libs.
+check_pkg()
+{
+	local mod="$1" var="$2" def="$3"
+
+	if ! ${PKG_CONFIG} "$mod" --exists; then
+		echo "no"
+		return 1
+	fi
+
+	echo "yes"
+	echo "$var:=y" >>$CONFIG
+	echo "CFLAGS += -D$def" "$(${PKG_CONFIG} "$mod" --cflags)" >>$CONFIG
+	echo 'LDLIBS +=' "$(${PKG_CONFIG} "$mod" --libs)" >>$CONFIG
 }
 
 check_setns()
@@ -144,36 +165,15 @@ EOF
 
 check_elf()
 {
-    if ${PKG_CONFIG} libelf --exists; then
-	echo "yes"
-
-	echo 'CFLAGS += ' "$(${PKG_CONFIG} libelf --cflags)" >> $CONFIG
-	echo 'LDLIBS += ' "$(${PKG_CONFIG} libelf --libs)" >>$CONFIG
-    else
+    if ! ${PKG_CONFIG} libelf --exists; then
 	echo "no"
 	echo "	libelf is required, install libelf-dev or elfutils-libelf-devel"
 	exit 1
     fi
-}
 
-have_libbpf_basic()
-{
-    cat >$TMPDIR/libbpf_test.c <<EOF
-#include <bpf/libbpf.h>
-#if LIBBPF_MAJOR_VERSION < 1
-#error libbpf 1.0 or later is required
-#endif
-int main(int argc, char **argv) {
-    bpf_object__open_file(NULL, NULL);
-    return 0;
-}
-EOF
-
-    $CC -o $TMPDIR/libbpf_test $TMPDIR/libbpf_test.c $LIBBPF_CFLAGS $LIBBPF_LDLIBS >/dev/null 2>&1
-    local ret=$?
-
-    rm -f $TMPDIR/libbpf_test.c $TMPDIR/libbpf_test
-    return $ret
+    echo "yes"
+    echo 'CFLAGS += ' "$(${PKG_CONFIG} libelf --cflags)" >> $CONFIG
+    echo 'LDLIBS += ' "$(${PKG_CONFIG} libelf --libs)" >>$CONFIG
 }
 
 check_libbpf()
@@ -185,49 +185,20 @@ check_libbpf()
         exit 1
     fi
 
-    LIBBPF_CFLAGS=$(${PKG_CONFIG} libbpf --cflags)
-    LIBBPF_LDLIBS=$(${PKG_CONFIG} libbpf --libs)
     LIBBPF_VERSION=$(${PKG_CONFIG} libbpf --modversion)
 
-    if ! have_libbpf_basic; then
+    if ! ${PKG_CONFIG} libbpf --atleast-version=1.0; then
         echo "no"
         echo "	libbpf version $LIBBPF_VERSION is too low, please update it to at least 1.0"
         exit 1
     fi
 
-    echo 'CFLAGS += ' $LIBBPF_CFLAGS >> $CONFIG
+    echo 'CFLAGS += ' "$(${PKG_CONFIG} libbpf --cflags)" >> $CONFIG
     echo "CFLAGS += -DLIBBPF_VERSION=\\\"$LIBBPF_VERSION\\\"" >> $CONFIG
-    echo 'LDLIBS += ' $LIBBPF_LDLIBS >> $CONFIG
+    echo 'LDLIBS += ' "$(${PKG_CONFIG} libbpf --libs)" >> $CONFIG
 
     echo "yes"
     echo "	libbpf version $LIBBPF_VERSION"
-}
-
-check_selinux()
-# SELinux is a compile time option in the ss utility
-{
-	if ${PKG_CONFIG} libselinux --exists; then
-		echo "HAVE_SELINUX:=y" >>$CONFIG
-		echo "yes"
-
-		echo 'LDLIBS +=' "$(${PKG_CONFIG} --libs libselinux)" >>$CONFIG
-		echo 'CFLAGS += -DHAVE_SELINUX' "$(${PKG_CONFIG} --cflags libselinux)" >>$CONFIG
-	else
-		echo "no"
-	fi
-}
-
-check_tirpc()
-{
-	if ${PKG_CONFIG} libtirpc --exists; then
-		echo "HAVE_RPC:=y" >>$CONFIG
-		echo "yes"
-
-		echo 'LDLIBS +=' "$(${PKG_CONFIG} --libs libtirpc)" >>$CONFIG
-		echo 'CFLAGS += -DHAVE_RPC' "$(${PKG_CONFIG} --cflags libtirpc)" >>$CONFIG
-	else
-		echo "no"
-	fi
 }
 
 have_mnl_attr_get_uint()
@@ -250,18 +221,12 @@ EOF
 
 check_mnl()
 {
-	if ${PKG_CONFIG} libmnl --exists; then
-		echo "HAVE_MNL:=y" >>$CONFIG
-		echo "yes"
+	check_pkg libmnl HAVE_MNL HAVE_LIBMNL || return
 
-		echo 'CFLAGS += -DHAVE_LIBMNL' "$(${PKG_CONFIG} libmnl --cflags)" >>$CONFIG
-		echo 'LDLIBS +=' "$(${PKG_CONFIG} libmnl --libs)" >> $CONFIG
-
-		if have_mnl_attr_get_uint; then
-			echo "CFLAGS += -DHAVE_MNL_ATTR_GET_UINT" >>$CONFIG
-		fi
-	else
-		echo "no"
+	# mnl_attr_get_uint() is not in any released libmnl, so there is no
+	# version to test for; lib/mnl_utils.c carries a fallback.
+	if have_mnl_attr_get_uint; then
+		echo "CFLAGS += -DHAVE_MNL_ATTR_GET_UINT" >>$CONFIG
 	fi
 }
 
@@ -289,19 +254,6 @@ EOF
 	fi
     fi
     rm -f $TMPDIR/strtest.c $TMPDIR/strtest
-}
-
-check_cap()
-{
-	if ${PKG_CONFIG} libcap --exists; then
-		echo "HAVE_CAP:=y" >>$CONFIG
-		echo "yes"
-
-		echo 'CFLAGS += -DHAVE_LIBCAP' "$(${PKG_CONFIG} libcap --cflags)" >>$CONFIG
-		echo 'LDLIBS +=' "$(${PKG_CONFIG} libcap --libs)" >> $CONFIG
-	else
-		echo "no"
-	fi
 }
 
 check_color()
@@ -424,11 +376,10 @@ check_toolchain
 
 echo "TC schedulers"
 
-check_xtables
-if ! grep -q TC_CONFIG_NO_XT $CONFIG; then
-	echo -n " IPT	"
-	check_xt
+echo -n " IPT	"
+check_xt
 
+if grep -q TC_CONFIG_XT $CONFIG; then
 	echo -n " IPSET  "
 	check_ipset
 fi
@@ -442,11 +393,12 @@ check_setns
 echo -n "libc has name_to_handle_at: "
 check_name_to_handle_at
 
+# SELinux is a compile time option in the ss utility
 echo -n "SELinux support: "
-check_selinux
+check_pkg libselinux HAVE_SELINUX HAVE_SELINUX
 
 echo -n "libtirpc support: "
-check_tirpc
+check_pkg libtirpc HAVE_RPC HAVE_RPC
 
 echo -n "libbpf support: "
 check_libbpf
@@ -461,7 +413,7 @@ echo -n "need for strlcpy: "
 check_strlcpy
 
 echo -n "libcap support: "
-check_cap
+check_pkg libcap HAVE_CAP HAVE_LIBCAP
 
 echo -n "color output: "
 check_color

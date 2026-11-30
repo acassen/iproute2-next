@@ -206,11 +206,11 @@ static int get_nlmsg(struct nlmsghdr *m, void *arg)
 	if (tb[IFLA_STATS64]) {
 		memcpy(&n->ival, RTA_DATA(tb[IFLA_STATS64]), sizeof(n->ival));
 	} else if (tb[IFLA_STATS]) {
-		__u32 *stats = RTA_DATA(tb[IFLA_STATS]);
+		__u32 *ival = RTA_DATA(tb[IFLA_STATS]);
 
 		/* expand 32 bit values to 64 bit */
 		for (i = 0; i < MAXS; i++)
-			n->ival[i] = stats[i];
+			n->ival[i] = ival[i];
 	} else {
 		/* missing stats? */
 		free(n);

@@ -46,7 +46,7 @@ void iplink_types_usage(void);
 
 void iproute_reset_filter(int ifindex);
 void ipmroute_reset_filter(int ifindex);
-void ipaddr_reset_filter(int oneline, int ifindex);
+void ipaddr_reset_filter(int on, int ifindex);
 void ipneigh_reset_filter(int ifindex);
 void ipnetconf_reset_filter(int ifindex);
 

@@ -2447,10 +2447,10 @@ int ipaddr_list_link(int argc, char **argv)
 	return ipaddr_list_flush_or_save(argc, argv, IPADD_LIST);
 }
 
-void ipaddr_reset_filter(int oneline, int ifindex)
+void ipaddr_reset_filter(int on, int ifindex)
 {
 	memset(&filter, 0, sizeof(filter));
-	filter.oneline = oneline;
+	filter.oneline = on;
 	filter.ifindex = ifindex;
 	filter.group = -1;
 }

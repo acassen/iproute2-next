@@ -940,6 +940,18 @@ void print_masked_be16(const char *name, struct rtattr *attr,
 			  mask_attr, newline);
 }
 
+static __u32 __rta_getattr_be32_u32(const struct rtattr *attr)
+{
+	return rta_getattr_be32(attr);
+}
+
+void print_masked_be32(const char *name, struct rtattr *attr,
+		       struct rtattr *mask_attr, bool newline)
+{
+	print_masked_type(UINT32_MAX, __rta_getattr_be32_u32, name, attr,
+			  mask_attr, newline);
+}
+
 void print_ext_msg(struct rtattr **tb)
 {
 	if (!tb[TCA_EXT_WARN_MSG])

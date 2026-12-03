@@ -74,6 +74,7 @@ static void explain(void)
 		"			mpls_ttl TTL |\n"
 		"			spi SPI-INDEX  |\n"
 		"			l2tpv3_sid LSID |\n"
+		"			gtpu_teid MASKED-TEID |\n"
 		"			dst_ip PREFIX |\n"
 		"			src_ip PREFIX |\n"
 		"			dst_port PORT-NUMBER |\n"
@@ -292,7 +293,7 @@ static int flower_parse_u16(char *str, int value_type, int mask_type,
 }
 
 static int flower_parse_u32(char *str, int value_type, int mask_type,
-			    struct nlmsghdr *n)
+			    struct nlmsghdr *n, bool be)
 {
 	__u32 value, mask;
 	char *slash;
@@ -311,6 +312,10 @@ static int flower_parse_u32(char *str, int value_type, int mask_type,
 		mask = UINT32_MAX;
 	}
 
+	if (be) {
+		value = htonl(value);
+		mask = htonl(mask);
+	}
 	addattr32(n, MAX_MSG, value_type, value);
 	addattr32(n, MAX_MSG, mask_type, mask);
 
@@ -322,7 +327,7 @@ static int flower_parse_ct_mark(char *str, struct nlmsghdr *n)
 	return flower_parse_u32(str,
 				TCA_FLOWER_KEY_CT_MARK,
 				TCA_FLOWER_KEY_CT_MARK_MASK,
-				n);
+				n, false);
 }
 
 static int flower_parse_ct_zone(char *str, struct nlmsghdr *n)
@@ -2079,6 +2084,20 @@ static int flower_parse_opt(const struct filter_util *qu, char *handle,
 			ret = flower_parse_spi(*argv, ip_proto, n);
 			if (ret < 0)
 				return -1;
+		} else if (!strcmp(*argv, "gtpu_teid")) {
+			NEXT_ARG();
+			if (ip_proto != IPPROTO_UDP) {
+				fprintf(stderr,
+					"Can't set \"gtpu_teid\" if ip_proto isn't udp\n");
+				return -1;
+			}
+			ret = flower_parse_u32(*argv, TCA_FLOWER_KEY_GTPU_TEID,
+					       TCA_FLOWER_KEY_GTPU_TEID_MASK, n,
+					       true);
+			if (ret < 0) {
+				fprintf(stderr, "Illegal \"gtpu_teid\"\n");
+				return -1;
+			}
 		} else if (matches(*argv, "arp_tip") == 0) {
 			NEXT_ARG();
 			ret = flower_parse_arp_ip_addr(*argv, eth_type,
@@ -3235,6 +3254,9 @@ static int flower_print_opt(const struct filter_util *qu, FILE *f,
 		print_hex(PRINT_ANY, "spi", "  spi 0x%x",
 			   rta_getattr_be32(attr));
 	}
+
+	print_masked_be32("gtpu_teid", tb[TCA_FLOWER_KEY_GTPU_TEID],
+			  tb[TCA_FLOWER_KEY_GTPU_TEID_MASK], true);
 
 	flower_print_ip4_addr("arp_sip", tb[TCA_FLOWER_KEY_ARP_SIP],
 			     tb[TCA_FLOWER_KEY_ARP_SIP_MASK]);

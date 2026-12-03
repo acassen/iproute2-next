@@ -56,6 +56,8 @@ flower \- flow based traffic control filter
 .IR TTL " | "
 .B l2tpv3_sid
 .IR LSID " | "
+.B gtpu_teid
+.IR MASKED_TEID " | "
 .BR ip_proto " { " tcp " | " udp " | " sctp " | " icmp " | " icmpv6 " | " l2tp " | "
 .IR IP_PROTO " } | "
 .B ip_tos
@@ -322,6 +324,15 @@ is an unsigned 8 bit value in decimal format.
 Match on L2TPv3 session id field transported over IPv4 or IPv6.
 .I LSID
 is an unsigned 32 bit value in decimal format.
+.TP
+.BI gtpu_teid " MASKED_TEID"
+Match on the TEID of the GTP-U header in the packet as received.
+.I MASKED_TEID
+is an unsigned 32 bit value in decimal or in hexadecimal with a 0x prefix.
+A mask may be optionally provided by following the value with a slash and
+then the mask. If the mask is missing then a match on all bits is assumed.
+The kernel requires
+.BR "ip_proto udp" " and " "dst_port 2152" .
 .TP
 .BI ip_proto " IP_PROTO"
 Match on layer four protocol.
